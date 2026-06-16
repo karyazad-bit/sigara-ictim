@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sigara İçtim</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .count {
+      font-size: 60px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    button {
+      width: 90%;
+      max-width: 350px;
+      padding: 18px;
+      margin: 10px;
+      font-size: 22px;
+      border: none;
+      border-radius: 14px;
+    }
+
+    .add {
+      background: #e63946;
+      color: white;
+    }
+
+    .remove {
+      background: #444;
+      color: white;
+      font-size: 18px;
+    }
+
+    .history {
+      margin-top: 30px;
+      text-align: left;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .item {
+      background: #222;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sigara İçtim</h1>
+
+  <p id="today"></p>
+
+  <div class="count" id="count">0</div>
+
+  <button class="add" onclick="addSmoke()">Sigara İçtim</button>
+  <button class="remove" onclick="removeSmoke()">Yanlış Bastım</button>
+
+  <div class="history">
+    <h2>Geçmiş</h2>
+    <div id="history"></div>
+  </div>
+
+  <script>
+    let records = JSON.parse(localStorage.getItem("smokeRecords")) || {};
+
+    function getToday() {
+      const date = new Date();
+      return date.toLocaleDateString("tr-TR");
+    }
+
+    function save() {
+      localStorage.setItem("smokeRecords", JSON.stringify(records));
+    }
+
+    function addSmoke() {
+      const today = getToday();
+
+      if (!records[today]) {
+        records[today] = 0;
+      }
+
+      records[today]++;
+      save();
+      render();
+    }
+
+    function removeSmoke() {
+      const today = getToday();
+
+      if (records[today] && records[today] > 0) {
+        records[today]--;
+      }
+
+      save();
+      render();
+    }
+
+    function render() {
+      const today = getToday();
+
+      document.getElementById("today").innerText = "Bugün: " + today;
+      document.getElementById("count").innerText = records[today] || 0;
+
+      const historyDiv = document.getElementById("history");
+      historyDiv.innerHTML = "";
+
+      const dates = Object.keys(records).reverse();
+
+      dates.forEach(date => {
+        const item = document.createElement("div");
+        item.className = "item";
+        item.innerHTML = `<span>${date}</span><strong>${records[date]} adet</strong>`;
+        historyDiv.appendChild(item);
+      });
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
